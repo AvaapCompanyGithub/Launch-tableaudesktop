@@ -1,0 +1,11 @@
+#log files
+*.log
+
+#Previous versions - ignores files with version numbers in the name
+*-v[0-9].*
+
+#text files
+*.txt
+
+#zip files
+*.zip
