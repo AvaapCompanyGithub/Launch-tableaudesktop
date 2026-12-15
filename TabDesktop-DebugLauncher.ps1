@@ -3,6 +3,56 @@ param()
 
 $ErrorActionPreference = 'Stop'
 
+function Test-TableauRunning {
+
+    $tableauProcesses = @(
+        Get-Process -ErrorAction SilentlyContinue |
+            Where-Object {
+                $_.ProcessName -eq 'tableau' -or
+                $_.ProcessName -eq 'Tableau Prep Builder'
+            }
+    )
+
+    if ($tableauProcesses.Count -gt 0) {
+
+        Write-Host ""
+        Write-Host "WARNING: Tableau is currently running." `
+            -ForegroundColor Yellow
+
+        Write-Host ""
+        Write-Host "The following Tableau applications were detected:" `
+            -ForegroundColor Yellow
+
+        $tableauProcesses |
+            Select-Object `
+                @{Name='Application'; Expression={$_.ProcessName}},
+                Id |
+            Format-Table -AutoSize
+
+        Write-Host "Please safely exit all running instances of" `
+            -ForegroundColor Yellow
+        Write-Host "Tableau Desktop and Tableau Prep Builder before" `
+            -ForegroundColor Yellow
+        Write-Host "running this script again." `
+            -ForegroundColor Yellow
+
+        Write-Host ""
+        Write-Host "No logs were deleted." `
+            -ForegroundColor Green
+
+        Write-Host "Exiting." -ForegroundColor Cyan
+
+        exit 1
+    }
+
+    Write-Host ""
+    Write-Host "No running instances of Tableau Desktop or Prep Builder were found." `
+        -ForegroundColor Green
+
+    Write-Host "Continuing..." -ForegroundColor Cyan
+    Write-Host ""
+}
+
 function Clear-TableauLogs {
     param(
         [Parameter(Mandatory)]
@@ -63,6 +113,8 @@ function Clear-TableauLogs {
         }
     }
 }
+
+Test-TableauRunning
 
 $RegPaths = @(
     'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
